@@ -45,3 +45,5 @@ jobs:
       run: |
         grep -q "^Sitemap: " .svelte-kit/output/prerendered/pages/robots.txt
         grep -q '<urlset' .svelte-kit/output/prerendered/pages/sitemap.xml
+        grep -q '<rss version="2.0"' .svelte-kit/output/prerendered/pages/rss.xml
+        grep -q '<item>' .svelte-kit/output/prerendered/pages/rss.xml
