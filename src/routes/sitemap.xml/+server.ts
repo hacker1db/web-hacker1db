@@ -17,7 +17,7 @@ export async function GET() {
 		{ path: '/about/' },
 		...posts.map((p) => {
 			const d = new Date(p.data.date);
-			return { path: `/posts/${p.slug}/`, lastmod: isNaN(d.getTime()) ? undefined : d.toISOString().slice(0, 10) };
+			return { path: `/posts/${p.slug.split("/").map(encodeURIComponent).join("/")}/`, lastmod: isNaN(d.getTime()) ? undefined : d.toISOString().slice(0, 10) };
 		}),
 		...tags.map((t) => ({ path: `/tags/${encodeURIComponent(t.tag.toLowerCase())}/` })),
 		...series.map((s) => ({ path: `/series/${encodeURIComponent(s.series.toLowerCase())}/` }))
