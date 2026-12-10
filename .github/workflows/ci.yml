@@ -3,8 +3,8 @@ name: CI
 on:
   push:
     branches: [ main, develop ]
+  # Every base branch, so stacked PRs get the same checks as PRs into main.
   pull_request:
-    branches: [ main, develop ]
   workflow_call:
 
 permissions:

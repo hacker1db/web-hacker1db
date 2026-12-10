@@ -1,8 +1,9 @@
 name: Preview Deployment
 
 on:
+  # Every base branch (stacked PRs). pull_request, never pull_request_target:
+  # forks get no secrets and the job below skips them.
   pull_request:
-    branches: [ main ]
 
 permissions:
   contents: read
@@ -60,6 +61,12 @@ jobs:
       run: |
         url=$(vercel deploy --prebuilt --yes --token "$VERCEL_TOKEN" --meta githubCommitSha="${{ github.event.pull_request.head.sha }}")
         echo "preview-url=$url" >> "$GITHUB_OUTPUT"
+
+    - name: Smoke test preview
+      env:
+        VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        SMOKE_DEPLOYMENT: ${{ steps.vercel-deployment.outputs.preview-url }}
+      run: scripts/smoke.sh "$SMOKE_DEPLOYMENT"
 
     - name: Comment PR with preview URL
       uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b # v7.1.0
