@@ -125,14 +125,28 @@ All new components should use TailwindCSS utility classes. Do not introduce exte
 ## Development Commands
 
 ```bash
-pnpm dev          # Start dev server
-pnpm build        # Production build
-pnpm check        # svelte-kit sync + svelte-check (type checking)
-pnpm lint         # ESLint
-pnpm deploy       # vercel --prod
+bun dev          # Start dev server
+bun run build        # Production build
+bun run check    # svelte-kit sync + svelte-check (type checking)
+bun run lint     # ESLint
 ```
 
-Run `pnpm check` and `pnpm lint` before considering any change complete. There are no automated tests; manually verify affected routes in the browser.
+Run `bun run ci` (check, lint, tests, build) before considering any change complete.
+
+---
+
+## Deployment
+
+There is exactly one production path: the GitHub Action `.github/workflows/deploy.yml` on push to `main`.
+
+- `ci` → `deploy` job (GitHub environment `Production`) → token preflight → `vercel pull --environment=production` → `vercel build --prod` → `vercel deploy --prebuilt --prod` → `scripts/smoke.sh https://hacker1db.dev`.
+- Same-repo pull requests get a Preview deployment from `.github/workflows/preview.yml`, which comments the URL on the PR. Forked PRs run CI only.
+- Project: `zerobitdev/web-hacker1db` (`prj_ck8URv7qvke1I9dfc7PdrmkBH6dr`, team `team_mV7CedZ5PAJgjKYpAzU03DdY`). These IDs are not secret and are set as workflow `env`; the CLI reads `VERCEL_ORG_ID`/`VERCEL_PROJECT_ID`. Never pass `--org`/`--project-id` (unsupported since CLI 65).
+- The only secret is `VERCEL_TOKEN` (zerobitdev scope). Never print it.
+- The Vercel CLI version is pinned in the workflows. `scripts/check-vercel-cli.mjs` runs in CI and fails if any workflow uses a flag the pinned CLI does not accept. Re-run it when bumping the pin.
+- Install and build commands are set in `vercel.json` (bun, matching `bun.lock`).
+- Do not run `vercel --prod` by hand; production deploys need owner approval and go through the workflow.
+- Smoke test any deployment with `scripts/smoke.sh <url>` (protected previews: `vercel curl <path> --deployment <url>`).
 
 ---
 
