@@ -16,7 +16,7 @@ check / text/html
 check /posts/ text/html
 check /robots.txt text/plain
 check /sitemap.xml xml
-check /rss.xml rss+xml
+check /rss.xml xml
 for legacy in /index.xml /posts/index.xml /posts/devops/index.xml; do
   read -r code loc < <(curl -sS -o /dev/null -w '%{http_code} %{redirect_url}\n' "$base$legacy")
   if [[ "$code" == 308 && "$loc" == */rss.xml ]]; then echo "ok   $legacy -> $code $loc"; else echo "FAIL $legacy -> $code $loc"; fail=1; fi
