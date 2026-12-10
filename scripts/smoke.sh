@@ -25,6 +25,11 @@ check / text/html
 check /posts/ text/html
 check /robots.txt text/plain
 check /sitemap.xml xml
+check /rss.xml xml
+for legacy in /index.xml /posts/index.xml /posts/devops/index.xml; do
+  read -r code loc < <(fetch "$legacy" -sS -o /dev/null -w '%{http_code} %{redirect_url}\n' | tail -1)
+  if [[ "$code" == 308 && "$loc" == */rss.xml ]]; then echo "ok   $legacy -> $code $loc"; else echo "FAIL $legacy -> $code $loc"; fail=1; fi
+done
 headers=$(fetch / -sSI)
 for h in 'content-security-policy:.*frame-ancestors' 'x-frame-options: *DENY' 'x-content-type-options: *nosniff'; do
   if grep -qiE "^$h" <<<"$headers"; then echo "ok   header $h"; else echo "FAIL header $h"; fail=1; fi
