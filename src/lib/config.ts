@@ -19,3 +19,5 @@ export const siteConfig: SiteConfig = {
 		right: "Powered by <a href='https://svelte.dev/'>SvelteKit</a>, and <a href='https://github.com'>GitHub</a>"
 	}
 };
+
+export const siteUrl = 'https://hacker1db.dev';

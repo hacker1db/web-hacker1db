@@ -8,6 +8,17 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: vercel-production
+  cancel-in-progress: false
+
+# Non-secret identifiers for zerobitdev/web-hacker1db. The Vercel CLI reads
+# these from the environment; it has no --org flag (removed before v65).
+env:
+  VERCEL_ORG_ID: team_mV7CedZ5PAJgjKYpAzU03DdY
+  VERCEL_PROJECT_ID: prj_ck8URv7qvke1I9dfc7PdrmkBH6dr
+  VERCEL_CLI_VERSION: 65.15.0
+
 jobs:
   ci:
     uses: ./.github/workflows/ci.yml
@@ -15,6 +26,9 @@ jobs:
   deploy:
     needs: ci
     runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: https://hacker1db.dev
     steps:
     - name: Checkout code
       uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
@@ -24,18 +38,38 @@ jobs:
       with:
         bun-version: 1.4.4
 
-    - name: Install dependencies
-      run: bun install --frozen-lockfile
-
-    - name: Build project
-      run: bun run build
-
     - name: Install Vercel CLI
       run: bun add -g vercel@65.15.0
 
-    - name: Deploy to Vercel
+    - name: Preflight - token can read the project
       env:
         VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
-        VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
-        VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
-      run: vercel --prod --yes --token $VERCEL_TOKEN --org $VERCEL_ORG_ID --project $VERCEL_PROJECT_ID
+      run: |
+        if [ -z "$VERCEL_TOKEN" ]; then
+          echo "::error::VERCEL_TOKEN secret is not set"; exit 1
+        fi
+        if ! vercel project inspect web-hacker1db --scope "$VERCEL_ORG_ID" --token "$VERCEL_TOKEN" >/dev/null; then
+          echo "::error::VERCEL_TOKEN cannot access project $VERCEL_PROJECT_ID in team $VERCEL_ORG_ID. Rotate it with a token scoped to zerobitdev."
+          exit 1
+        fi
+
+    - name: Pull production settings
+      env:
+        VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      run: vercel pull --yes --environment=production --token "$VERCEL_TOKEN"
+
+    - name: Build
+      env:
+        VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      run: vercel build --prod --token "$VERCEL_TOKEN"
+
+    - name: Deploy prebuilt output
+      id: deploy
+      env:
+        VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      run: |
+        url=$(vercel deploy --prebuilt --prod --yes --token "$VERCEL_TOKEN" --meta githubCommitSha="$GITHUB_SHA")
+        echo "url=$url" >> "$GITHUB_OUTPUT"
+
+    - name: Smoke test production
+      run: scripts/smoke.sh https://hacker1db.dev

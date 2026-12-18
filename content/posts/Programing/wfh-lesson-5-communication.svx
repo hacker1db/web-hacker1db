@@ -1,7 +1,6 @@
 ---
 title: "WFH Lesson 5 - Communication and Leadership in a Remote World"
 date: 2026-03-16
-thumbnail: "/images/thumbnails/wfh-lesson-5.jpg"
 author: hacker1db
 subtitle: "The shift from managing yourself to managing relationships — how to communicate, build trust, lead a team, and stay human when nobody can see you."
 tags:
