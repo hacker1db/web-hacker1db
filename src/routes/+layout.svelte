@@ -28,6 +28,7 @@
 	<meta name="description" content={siteConfig.description} />
 	<meta name="keywords" content={siteConfig.keywords} />
 	<meta name="author" content={siteConfig.author} />
+	<link rel="alternate" type="application/rss+xml" title={siteConfig.title} href="/rss.xml" />
 	<meta property="og:title" content={siteConfig.title} />
 	<meta property="og:description" content={siteConfig.description} />
 	<meta property="og:type" content="website" />

@@ -24,5 +24,22 @@
 				}
 			]
 		}
+	],
+	"redirects": [
+		{
+			"source": "/index.xml",
+			"destination": "/rss.xml",
+			"permanent": true
+		},
+		{
+			"source": "/posts/index.xml",
+			"destination": "/rss.xml",
+			"permanent": true
+		},
+		{
+			"source": "/posts/:section/index.xml",
+			"destination": "/rss.xml",
+			"permanent": true
+		}
 	]
 }
