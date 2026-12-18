@@ -3,11 +3,12 @@
 set -euo pipefail
 base="${1:?usage: smoke.sh <base-url>}"
 fail=0
-# Protected previews: set SMOKE_DEPLOYMENT (and VERCEL_TOKEN) to fetch through `vercel curl`.
+# Protected previews: set SMOKE_DEPLOYMENT to fetch through `vercel curl`.
+# Auth comes from the VERCEL_TOKEN env var; never pass --token (CLI 65 forwards it to curl).
 fetch() { # path curl-args...
   local path=$1; shift
   if [[ -n "${SMOKE_DEPLOYMENT:-}" ]]; then
-    vercel curl "$path" --deployment "$SMOKE_DEPLOYMENT" ${VERCEL_TOKEN:+--token "$VERCEL_TOKEN"} -- "$@"
+    vercel curl "$path" --deployment "$SMOKE_DEPLOYMENT" -- "$@"
   else
     curl "$@" "$base$path"
   fi
