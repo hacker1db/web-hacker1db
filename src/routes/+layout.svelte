@@ -1,6 +1,6 @@
 <script lang="ts">
 	import '../app.css';
-	import { dev } from '$app/environment';
+	import { dev } from '$app/env';
 	import { inject } from '@vercel/analytics';
 	import Header from '$components/Header.svelte';
 	import Footer from '$components/Footer.svelte';
@@ -28,6 +28,7 @@
 	<meta name="description" content={siteConfig.description} />
 	<meta name="keywords" content={siteConfig.keywords} />
 	<meta name="author" content={siteConfig.author} />
+	<link rel="alternate" type="application/rss+xml" title={siteConfig.title} href="/rss.xml" />
 	<meta property="og:title" content={siteConfig.title} />
 	<meta property="og:description" content={siteConfig.description} />
 	<meta property="og:type" content="website" />

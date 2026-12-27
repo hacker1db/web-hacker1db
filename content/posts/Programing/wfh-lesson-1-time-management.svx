@@ -1,7 +1,6 @@
 ---
 title: "WFH Lesson 1 - Time Management"
 date: 2026-03-14
-thumbnail: "/images/thumbnails/wfh-lesson-1.jpg"
 author: hacker1db
 subtitle: "Why time management is uniquely harder at home, and the systems I actually use to own my day instead of letting it own me."
 tags:

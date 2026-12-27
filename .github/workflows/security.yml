@@ -1,5 +1,9 @@
 name: Security Checks
 
+# Advanced CodeQL setup. GitHub's default code scanning setup must stay
+# disabled for this repository: code scanning rejects results from an
+# advanced workflow while default setup is enabled.
+
 on:
   schedule:
     - cron: '0 2 * * 1' # Run every Monday at 2 AM
@@ -8,35 +12,37 @@ on:
   pull_request:
     branches: [ main ]
 
+permissions:
+  contents: read
+
 jobs:
-  security:
+  codeql:
+    name: CodeQL (${{ matrix.language }})
     runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
+      security-events: write
+
+    strategy:
+      fail-fast: false
+      matrix:
+        language: [ javascript-typescript, actions ]
 
     steps:
     - name: Checkout code
-      uses: actions/checkout@v4
-
-    - name: Setup pnpm
-      uses: pnpm/action-setup@v4
+      uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       with:
-        version: 10.33.2
+        persist-credentials: false
 
-    - name: Setup Node.js
-      uses: actions/setup-node@v4
+    - name: Initialize CodeQL
+      uses: github/codeql-action/init@74c1aea9df7c0f02e9b7bfe4a8935abf2e5e3aa6 # v3.39.5
       with:
-        node-version: '22'
-        cache: pnpm
-
-    - name: Install dependencies
-      run: pnpm install --frozen-lockfile
-
-    - name: Run CodeQL Analysis
-      uses: github/codeql-action/init@v3
-      with:
-        languages: javascript
-
-    - name: Autobuild
-      uses: github/codeql-action/autobuild@v3
+        languages: ${{ matrix.language }}
+        build-mode: none
+        queries: security-extended
 
     - name: Perform CodeQL Analysis
-      uses: github/codeql-action/analyze@v3
+      uses: github/codeql-action/analyze@74c1aea9df7c0f02e9b7bfe4a8935abf2e5e3aa6 # v3.39.5
+      with:
+        category: /language:${{ matrix.language }}
