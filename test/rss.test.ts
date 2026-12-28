@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { buildRss } from "../src/lib/rss";
+import { buildRss } from "../src/lib/rss.ts";
 
 const channel = {
   siteUrl: "https://hacker1db.dev",

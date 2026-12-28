@@ -13,7 +13,7 @@ Personal technical blog built with SvelteKit, deployed to Vercel. Covers cyberse
 | Markdown | mdsvex (`.svx` files), gray-matter |
 | Syntax Highlighting | Shiki |
 | Deployment | Vercel (`@sveltejs/adapter-vercel`, Node 22) |
-| Package Manager | pnpm / bun |
+| Package Manager | pnpm |
 
 Path aliases: `$lib` → `src/lib/`, `$components` → `src/components/`
 
@@ -125,13 +125,14 @@ All new components should use TailwindCSS utility classes. Do not introduce exte
 ## Development Commands
 
 ```bash
-bun dev          # Start dev server
-bun run build        # Production build
-bun run check    # svelte-kit sync + svelte-check (type checking)
-bun run lint     # ESLint
+pnpm dev          # Start dev server
+pnpm build        # Production build
+pnpm check        # svelte-kit sync + svelte-check (type checking)
+pnpm lint         # ESLint
+pnpm test         # Unit tests
 ```
 
-Run `bun run ci` (check, lint, tests, build) before considering any change complete.
+Run `pnpm run ci` (check, lint, tests, build) before considering any change complete. Manually verify affected routes in the browser.
 
 ---
 
@@ -144,7 +145,7 @@ There is exactly one production path: the GitHub Action `.github/workflows/deplo
 - Project: `zerobitdev/web-hacker1db` (`prj_ck8URv7qvke1I9dfc7PdrmkBH6dr`, team `team_mV7CedZ5PAJgjKYpAzU03DdY`). These IDs are not secret and are set as workflow `env`; the CLI reads `VERCEL_ORG_ID`/`VERCEL_PROJECT_ID`. Never pass `--org`/`--project-id` (unsupported since CLI 65).
 - The only secret is `VERCEL_TOKEN` (zerobitdev scope). Never print it.
 - The Vercel CLI version is pinned in the workflows. `scripts/check-vercel-cli.mjs` runs in CI and fails if any workflow uses a flag the pinned CLI does not accept. Re-run it when bumping the pin.
-- Install and build commands are set in `vercel.json` (bun, matching `bun.lock`).
+- Install and build commands are set in `vercel.json` (pnpm, matching `pnpm-lock.yaml`).
 - Do not run `vercel --prod` by hand; production deploys need owner approval and go through the workflow.
 - Smoke test any deployment with `scripts/smoke.sh <url>` (protected previews: `vercel curl <path> --deployment <url>`).
 
