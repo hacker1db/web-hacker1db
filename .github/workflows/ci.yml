@@ -58,6 +58,12 @@ jobs:
 
     # deploy.yml calls this workflow as its gate; the push-triggered CI run
     # already scans the same commit, so scan only when run as CI itself.
+    - name: Preflight - Sonar token can read the project
+      if: github.workflow == 'CI' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+      env:
+        SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+      run: node scripts/check-sonar.mjs
+
     - name: SonarQube Cloud analysis
       if: github.workflow == 'CI' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
       uses: SonarSource/sonarqube-scan-action@d209202bc7d53ff1cc128f7f907dac145c9d6ae9 # v8.3.0
